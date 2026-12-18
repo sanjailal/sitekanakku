@@ -7,7 +7,7 @@ import { EntrySheet } from '../sheets/EntrySheet';
 import { AccountSheet } from '../sheets/MiscSheets';
 
 export function Header() {
-  const { t, me, roleName, lang, actions, nav, setNav, openSheet } = useApp();
+  const { t, me, roleName, lang, actions, openSheet } = useApp();
   return (
     <>
       <header>
@@ -22,16 +22,22 @@ export function Header() {
         <button className="ib" onClick={() => actions.setLang(lang === 'en' ? 'ta' : 'en')} aria-label={t('lang')}>
           <Icon.globe />{lang === 'en' ? 'EN' : 'த'}
         </button>
-        <button className="ib" onClick={() => setNav({ searching: !nav.searching, q: nav.searching ? '' : nav.q })} aria-label="Search">
-          <Icon.search />
-        </button>
       </header>
-      {nav.searching && (
-        <div className="search">
-          <input type="search" autoFocus placeholder={t('search')} value={nav.q} onChange={e => setNav({ q: e.target.value })} />
-        </div>
-      )}
+      {me.role !== 'client' && <SearchBar />}
     </>
+  );
+}
+
+/** Always-visible search for owner, supervisor and accountant. Clients have a dashboard instead. */
+function SearchBar() {
+  const { t, nav, setNav } = useApp();
+  return (
+    <div className="search" role="search">
+      <Icon.search />
+      <input type="search" placeholder={t('search')} aria-label={t('search')} value={nav.q}
+        onChange={e => setNav({ q: e.target.value })} onKeyDown={e => { if (e.key === 'Escape') setNav({ q: '' }); }} />
+      {nav.q && <button type="button" className="clear" aria-label={t('clearSearch')} onClick={() => setNav({ q: '' })}>×</button>}
+    </div>
   );
 }
 
@@ -42,7 +48,7 @@ export function RoleBar() {
 }
 
 export function BottomNav() {
-  const { t, nav, setNav } = useApp();
+  const { t, me, nav, setNav } = useApp();
   const tabs = useTabs();
   return (
     <nav>
@@ -52,7 +58,7 @@ export function BottomNav() {
           return (
             <button key={k} aria-current={nav.tab === k ? 'page' : undefined}
               onClick={() => { setNav({ tab: k, pid: null, qid: null }); window.scrollTo(0, 0); }}>
-              <I /><span>{t(k)}</span>
+              <I /><span>{t(k === 'projects' && me.role === 'client' ? 'home' : k)}</span>
             </button>
           );
         })}

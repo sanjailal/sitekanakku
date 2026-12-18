@@ -15,10 +15,6 @@ const SORT_LABEL: Record<Sort, string> = { recent: 'sortRecent', name: 'sortName
 export function ProjectsView() {
   const { t, lang, data, visible, can, nav, setNav, openSheet } = useApp();
   let list = visible.filter(p => nav.filter === 'all' || p.status === nav.filter);
-  if (nav.q) {
-    const q = nav.q.toLowerCase();
-    list = list.filter(p => (p.name + (p.nameTa ?? '') + p.loc + p.client).toLowerCase().includes(q));
-  }
   const sorts: Record<Sort, (a: Project, b: Project) => number> = {
     recent: (a, b) => b.start.localeCompare(a.start),
     name: (a, b) => pname(a, lang).localeCompare(pname(b, lang)),

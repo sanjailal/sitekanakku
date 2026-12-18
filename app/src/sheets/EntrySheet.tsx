@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { pname, todayISO } from '../lib/format';
 import { parseAmount } from '../lib/money';
 import type { PartyType, TxnKind } from '../lib/types';
+import { AmountInput } from '../components/Inputs';
 import { useApp } from '../state/AppContext';
 
 const RATES = [0, 5, 12, 18, 28];
@@ -68,7 +69,7 @@ export function EntrySheet({ projectId, party, kind: initialKind = 'payment' }: 
         <div className="two">
           <div className="f">
             <label htmlFor="e-a">{t('amount')}</label>
-            <input id="e-a" inputMode="numeric" placeholder="250000" autoFocus value={amount} onChange={e => setAmount(e.target.value)} />
+            <AmountInput id="e-a" placeholder="2,50,000" autoFocus value={amount} onValue={setAmount} />
           </div>
           <div className="f">
             <label htmlFor="e-g">{t('gstRate')}</label>

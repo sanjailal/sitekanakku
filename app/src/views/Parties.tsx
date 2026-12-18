@@ -8,13 +8,9 @@ import { PartyForm } from '../sheets/Forms';
 import { useApp } from '../state/AppContext';
 
 export function PartiesView({ type }: { type: PartyType }) {
-  const { t, data, visible, nav, setNav, openSheet } = useApp();
+  const { t, data, visible, setNav, openSheet } = useApp();
   const ids = new Set(visible.map(p => p.id));
-  let list = data.parties.filter(q => q.type === type);
-  if (nav.q) {
-    const q = nav.q.toLowerCase();
-    list = list.filter(x => (x.name + x.trade).toLowerCase().includes(q));
-  }
+  const list = data.parties.filter(q => q.type === type);
   const rows = list.map(q => ({ q, s: partyStats(q, data.txns, ids) }));
   const tb = rows.reduce((a, r) => a + r.s.billed, 0);
   const tp = rows.reduce((a, r) => a + r.s.paid, 0);

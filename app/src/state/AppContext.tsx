@@ -19,8 +19,7 @@ export interface Nav {
   qid: string | null; // open contractor / supplier
   filter: Filter;
   sort: Sort;
-  q: string;
-  searching: boolean;
+  q: string; // search text; non-empty shows search results instead of the tab
 }
 
 export interface NewTxn {
@@ -41,7 +40,7 @@ const now = () => new Date().toISOString();
 function useAppState() {
   const [saved, setSaved] = useState(loadSaved);
   const { data, lang, uid } = saved;
-  const [nav, setNavState] = useState<Nav>({ tab: 'projects', pid: null, qid: null, filter: 'all', sort: 'recent', q: '', searching: false });
+  const [nav, setNavState] = useState<Nav>({ tab: 'projects', pid: null, qid: null, filter: 'all', sort: 'recent', q: '' });
   const [sheet, setSheet] = useState<ReactNode>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
@@ -85,7 +84,7 @@ function useAppState() {
       const m = data.members.find(x => x.username === username.trim().toLowerCase());
       if (!m) return false;
       setSaved(s => ({ ...s, uid: m.id }));
-      setNavState({ tab: 'projects', pid: null, qid: null, filter: 'all', sort: 'recent', q: '', searching: false });
+      setNavState({ tab: 'projects', pid: null, qid: null, filter: 'all', sort: 'recent', q: '' });
       setSheet(null);
       return true;
     },

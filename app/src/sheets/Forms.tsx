@@ -5,6 +5,7 @@ import { normalizePhone } from '../lib/supabase';
 import { pname, todayISO } from '../lib/format';
 import { parseAmount } from '../lib/money';
 import type { PartyType, ProjectStatus, Role } from '../lib/types';
+import { AmountInput, PhoneInput } from '../components/Inputs';
 import { useApp } from '../state/AppContext';
 
 interface Field {
@@ -12,8 +13,7 @@ interface Field {
   l: string;
   ph?: string;
   v?: string;
-  num?: boolean;
-  type?: 'text' | 'date' | 'select';
+  type?: 'text' | 'date' | 'select' | 'amount' | 'phone';
   opts?: [string, string][];
 }
 
@@ -41,8 +41,12 @@ function FormSheet({ title, fields, onSave }: { title: string; fields: Field[]; 
               <select id={`g-${f.k}`} value={v[f.k]} onChange={e => setV({ ...v, [f.k]: e.target.value })}>
                 {f.opts!.map(([val, label]) => <option key={val} value={val}>{label}</option>)}
               </select>
+            ) : f.type === 'amount' ? (
+              <AmountInput id={`g-${f.k}`} placeholder={f.ph} autoFocus={i === 0} value={v[f.k]} onValue={x => setV({ ...v, [f.k]: x })} />
+            ) : f.type === 'phone' ? (
+              <PhoneInput id={`g-${f.k}`} placeholder={f.ph} autoFocus={i === 0} value={v[f.k]} onValue={x => setV({ ...v, [f.k]: x })} />
             ) : (
-              <input id={`g-${f.k}`} type={f.type ?? 'text'} inputMode={f.num ? 'numeric' : undefined} placeholder={f.ph}
+              <input id={`g-${f.k}`} type={f.type ?? 'text'} placeholder={f.ph}
                 autoFocus={i === 0} value={v[f.k]} onChange={e => setV({ ...v, [f.k]: e.target.value })} />
             )}
           </div>
@@ -64,7 +68,7 @@ export function ProjectForm() {
       { k: 'name', l: t('name'), ph: 'Lakshmi Residence' },
       { k: 'loc', l: t('location'), ph: 'Adyar, Chennai' },
       { k: 'client', l: t('client'), ph: 'Mr. Ravi' },
-      { k: 'budget', l: t('budget'), num: true, ph: '6500000' },
+      { k: 'budget', l: t('budget'), type: 'amount', ph: '65,00,000' },
       { k: 'status', l: t('status'), type: 'select', v: 'planning', opts: [['planning', t('planning')], ['ongoing', t('ongoing')], ['completed', t('completed')]] },
       { k: 'start', l: t('start'), type: 'date', v: todayISO() },
       { k: 'end', l: t('end'), type: 'date' },
@@ -81,7 +85,7 @@ export function MilestoneForm({ projectId }: { projectId: string }) {
   return (
     <FormSheet title={t('addMs')} fields={[
       { k: 'label', l: t('stage'), ph: 'Lintel level' },
-      { k: 'amt', l: t('amount'), num: true, ph: '800000' },
+      { k: 'amt', l: t('amount'), type: 'amount', ph: '8,00,000' },
       { k: 'due', l: t('date'), type: 'date', v: todayISO() },
     ]} onSave={v => {
       if (!v.label) return t('needName');
@@ -98,7 +102,7 @@ export function PartyForm({ type }: { type: PartyType }) {
     <FormSheet title={t(type === 'contractor' ? 'addContractor' : 'addVendor')} fields={[
       { k: 'name', l: t('name') },
       { k: 'trade', l: t('trade'), ph: type === 'vendor' ? 'Bricks' : 'Carpentry' },
-      { k: 'phone', l: t('phone'), num: true },
+      { k: 'phone', l: t('phone'), type: 'phone', ph: '98400 12345' },
     ]} onSave={v => {
       if (!v.name) return t('needName');
       actions.addParty(type, { name: v.name, trade: v.trade, phone: v.phone });
@@ -113,7 +117,7 @@ export function MemberForm() {
     <FormSheet title={t('addMember')} fields={[
       { k: 'name', l: t('name'), ph: 'Ravi' },
       { k: 'username', l: t('username'), ph: 'ravi' },
-      { k: 'phone', l: t('phone'), num: true, ph: '98400 12345' },
+      { k: 'phone', l: t('phone'), type: 'phone', ph: '98400 12345' },
       { k: 'role', l: t('role'), type: 'select', v: 'supervisor', opts: roles.map(r => [r, roleName(r)]) },
       { k: 'site', l: t('sitesLabel'), type: 'select', v: '', opts: [['', t('allSites')], ...data.projects.map(p => [p.id, pname(p, lang)] as [string, string])] },
     ]} onSave={v => {

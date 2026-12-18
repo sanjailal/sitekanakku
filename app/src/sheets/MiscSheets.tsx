@@ -142,12 +142,18 @@ export function ApprovalsSheet() {
 
 export function LogSheet() {
   const { t, data, uname } = useApp();
+  const [q, setQ] = useState('');
+  const needle = q.trim().toLowerCase();
+  const rows = needle ? data.log.filter(l => (l.msg + ' ' + uname(l.by)).toLowerCase().includes(needle)) : data.log;
   return (
     <>
       <h2>{t('log')}</h2>
+      <div className="search" role="search">
+        <input type="search" placeholder={t('searchLog')} aria-label={t('searchLog')} value={q} onChange={e => setQ(e.target.value)} />
+      </div>
       <div className="card" style={{ paddingBlock: 4 }}>
-        {data.log.length
-          ? data.log.slice(0, 60).map((l, i) => (
+        {rows.length
+          ? rows.slice(0, 60).map((l, i) => (
             <Line key={i} title={l.msg} sub={`${uname(l.by)} · ${new Date(l.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}`} />
           ))
           : <p className="meta" style={{ padding: '10px 0' }}>{t('none')}</p>}
